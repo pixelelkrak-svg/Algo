@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PixelXD Bounce</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10121c;color:white;
+ font-family:Arial,sans-serif;
+ overflow:hidden;touch-action:none;
+}
+header{text-align:center;padding:12px}
+h1{color:#ff9b32;margin:5px}
+#score{font-size:20px;color:#50e6ff}
+canvas{
+ display:block;width:100%;height:calc(100dvh - 100px);
+}
+#gameover{
+ display:none;position:absolute;inset:0;
+ background:#000c;align-items:center;
+ justify-content:center;text-align:center;
+ flex-direction:column;
+}
+button{
+ background:#ff942e;color:#111;
+ border:0;border-radius:12px;
+ padding:15px 30px;font-size:18px;
+ font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>PIXELXD BOUNCE</h1>
+<div id="score">Puntos: 0</div>
+</header>
+
+<canvas id="game"></canvas>
+
+<div id="gameover">
+<h1>GAME OVER</h1>
+<p id="final"></p>
+<button onclick="restart()">VOLVER A JUGAR</button>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let w,h,score=0,playing=true;
+let ball,paddle;
+
+function resize(){
+ canvas.width=innerWidth;
+ canvas.height=innerHeight-100;
+ w=canvas.width;
+ h=canvas.height;
+ if(paddle)paddle.y=h-55;
+}
+
+function restart(){
+ score=0;
+ playing=true;
+ ball={x:w/2,y:h/3,vx:3,vy:4,r:11};
+ paddle={x:w/2-55,y:h-55,width:110,height:14};
+ document.getElementById("gameover").style.display="none";
+ updateScore();
+}
+
+function updateScore(){
+ document.getElementById("score").textContent="Puntos: "+score;
+}
+
+function move(x){
+ paddle.x=Math.max(0,Math.min(w-paddle.width,x-paddle.width/2));
+}
+
+canvas.addEventListener("pointermove",e=>move(e.offsetX));
+canvas.addEventListener("pointerdown",e=>move(e.offsetX));
+
+function draw(){
+ ctx.clearRect(0,0,w,h);
+
+ // Fondo
+ ctx.fillStyle="#171c2b";
+ ctx.fillRect(0,0,w,h);
+
+ // Pelota
+ ctx.beginPath();
+ ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);
+ ctx.fillStyle="#ff9b32";
+ ctx.fill();
+
+ // Plataforma
+ ctx.fillStyle="#50e6ff";
+ ctx.fillRect(paddle.x,paddle.y,paddle.width,paddle.height);
+}
+
+function loop(){
+ if(!playing)return;
+
+ ball.x+=ball.vx;
+ ball.y+=ball.vy;
+
+ if(ball.x<ball.r||ball.x>w-ball.r)ball.vx*=-1;
+ if(ball.y<ball.r)ball.vy*=-1;
+
+ // Rebote en plataforma
+ if(
+ ball.vy>0 &&
+ ball.y+ball.r>=paddle.y &&
+ ball.y-ball.r<=paddle.y+paddle.height &&
+ ball.x>=paddle.x &&
+ ball.x<=paddle.x+paddle.width
+ ){
+ ball.vy=-Math.abs(ball.vy);
+ ball.vx+=(ball
